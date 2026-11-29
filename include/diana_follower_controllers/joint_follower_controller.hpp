@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Franka Robotics GmbH
+// Copyright (c) 2026 Agile Robots SE (modifications: adapted for Diana robots)
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -14,25 +15,32 @@
 
 #pragma once
 
-#include "franka_follower_controllers/motion_generator.hpp"
 #include <Eigen/Eigen>
+
+#include <array>
+#include <memory>
+#include <string>
+#include <vector>
+
 #include <controller_interface/controller_interface.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <sensor_msgs/msg/joint_state.hpp>
 #include <std_msgs/msg/string.hpp>
-#include <string>
+
+#include "diana_follower_controllers/motion_generator.hpp"
 
 using CallbackReturn =
   rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
 
-namespace franka_follower_controllers
+namespace diana_follower_controllers
 {
 
 /**
  * Controller to move the robot to a desired joint position.
  */
 class JointFollowerController
-  : public controller_interface::ControllerInterface {
+  : public controller_interface::ControllerInterface
+{
 public:
   using Vector7d = Eigen::Matrix<double, 7, 1>;
   [[nodiscard]] controller_interface::InterfaceConfiguration
@@ -61,6 +69,11 @@ private:
   Vector7d k_gains_;
   Vector7d d_gains_;
   double k_alpha_;
+  double max_joint_velocity_{2.0};
+  double max_torque_rate_{1500.0};
+  Vector7d q_ref_ = Vector7d::Zero();
+  bool q_ref_initialized_{false};
+  Vector7d tau_d_prev_ = Vector7d::Zero();
   bool sync_after_activation_{false};
   bool move_to_start_position_finished_{false};
   bool motion_generator_initialized_{false};
@@ -69,7 +82,7 @@ private:
   rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr
     target_joint_state_subscriber_ = nullptr;
   rclcpp::Publisher<std_msgs::msg::String>::SharedPtr state_publisher_;
-  std::string current_state_{"INACTIVE"}; // "INACTIVE", "SYNCING", "FOLLOWING"
+  std::string current_state_{"INACTIVE"};  // "INACTIVE", "SYNCING", "FOLLOWING"
   bool target_joint_state_valid_ = false;
   std::array<double, 7> target_joint_state_{0, 0, 0, 0, 0, 0, 0};
   rclcpp::Time last_target_joint_state_time_;
@@ -85,4 +98,4 @@ private:
   void publishSyncState_(const std::string & state);
 };
 
-} // namespace franka_follower_controllers
+}  // namespace diana_follower_controllers

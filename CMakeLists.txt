@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.8)
-project(franka_follower_controllers)
+project(diana_follower_controllers)
 
 if(NOT CMAKE_CXX_STANDARD)
     set(CMAKE_CXX_STANDARD 17)
@@ -12,23 +12,20 @@ endif()
 
 set(THIS_PACKAGE_INCLUDE_DEPENDS
   controller_interface
-  franka_msgs
   sensor_msgs
   std_msgs
-  controller_manager_msgs
   Eigen3
   pluginlib
   rclcpp
   rclcpp_lifecycle
-  realtime_tools
-  rclcpp_action
 )
 
 find_package(ament_cmake REQUIRED)
-find_package(ament_index_cpp REQUIRED)
 foreach(Dependency IN ITEMS ${THIS_PACKAGE_INCLUDE_DEPENDS})
   find_package(${Dependency} REQUIRED)
 endforeach()
+
+add_compile_definitions(EIGEN_MPL2_ONLY)
 
 add_library(
         ${PROJECT_NAME}
@@ -51,7 +48,7 @@ ament_target_dependencies(
 )
 
 pluginlib_export_plugin_description_file(
-        controller_interface franka_follower_controllers.xml
+        controller_interface diana_follower_controllers.xml
 )
 
 install(
@@ -74,8 +71,6 @@ install(
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
-  set(ament_cmake_copyright_FOUND TRUE)
-  set(ament_cmake_cpplint_FOUND TRUE)
   ament_lint_auto_find_test_dependencies()
 endif()
 

@@ -1,4 +1,5 @@
 // Copyright (c) 2023 Franka Robotics GmbH
+// Copyright (c) 2026 Agile Robots SE (modifications: adapted for Diana robots)
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -12,15 +13,15 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#include <franka_follower_controllers/motion_generator.hpp>
+#include <diana_follower_controllers/motion_generator.hpp>
+
+#include <Eigen/Core>
 
 #include <algorithm>
 #include <array>
 #include <cassert>
 #include <cmath>
 #include <utility>
-
-#include <Eigen/Core>
 
 MotionGenerator::MotionGenerator(
   double speed_factor,
@@ -70,8 +71,9 @@ bool MotionGenerator::calculateDesiredValues(double time, Vector7d * delta_q_d) 
       }
     }
   }
-  return std::all_of(joint_motion_finished.cbegin(), joint_motion_finished.cend(),
-           [](bool each_joint_finished) {return each_joint_finished;});
+  return std::all_of(
+    joint_motion_finished.cbegin(), joint_motion_finished.cend(),
+    [](bool each_joint_finished) {return each_joint_finished;});
 }
 
 void MotionGenerator::calculateSynchronizedValues()
@@ -89,9 +91,10 @@ void MotionGenerator::calculateSynchronizedValues()
       if (std::abs(delta_q_[i]) < (3.0 / 4.0 * (std::pow(dq_max_[i], 2.0) / ddq_max_start_[i]) +
         3.0 / 4.0 * (std::pow(dq_max_[i], 2.0) / ddq_max_goal_[i])))
       {
-        dq_max_reach[i] = std::sqrt(4.0 / 3.0 * delta_q_[i] * sign_delta_q[i] *
-            (ddq_max_start_[i] * ddq_max_goal_[i]) /
-            (ddq_max_start_[i] + ddq_max_goal_[i]));
+        dq_max_reach[i] = std::sqrt(
+          4.0 / 3.0 * delta_q_[i] * sign_delta_q[i] *
+          (ddq_max_start_[i] * ddq_max_goal_[i]) /
+          (ddq_max_start_[i] + ddq_max_goal_[i]));
       }
       t_1[i] = 1.5 * dq_max_reach[i] / ddq_max_start_[i];
       delta_t_2[i] = 1.5 * dq_max_reach[i] / ddq_max_goal_[i];

@@ -1,4 +1,5 @@
 // Copyright (c) 2023 Franka Robotics GmbH
+// Copyright (c) 2026 Agile Robots SE (modifications: adapted for Diana robots)
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -14,17 +15,19 @@
 
 #pragma once
 
+#include <Eigen/Core>
+
 #include <array>
 #include <utility>
 
-#include <Eigen/Core>
 #include <rclcpp/duration.hpp>
 /**
  * An example showing how to generate a joint pose motion to a goal position.
  * Adapted from: Wisama Khalil and Etienne Dombre. 2002. Modeling,
  * Identification and Control of Robots (Kogan Page Science Paper edition).
  */
-class MotionGenerator {
+class MotionGenerator
+{
 public:
   using Vector7d = Eigen::Matrix<double, 7, 1>;
   /**
@@ -54,7 +57,7 @@ public:
 private:
   using Vector7i = Eigen::Matrix<int, 7, 1>;
 
-  bool calculateDesiredValues(double time, Vector7d *delta_q_d) const;
+  bool calculateDesiredValues(double time, Vector7d * delta_q_d) const;
   void calculateSynchronizedValues();
 
   static constexpr double kDeltaQMotionFinished = 1e-6;

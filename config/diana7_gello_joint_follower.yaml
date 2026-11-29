@@ -1,6 +1,8 @@
 left:
-  robot_type: 'fr3'
+  robot_type: 'diana7'
   k_alpha: 0.99
+  max_joint_velocity: 2.0
+  max_torque_rate: 1500.0
   k_gains:
     - 240.0
     - 240.0
@@ -26,6 +28,14 @@ left:
     - joint_follower_controller
 
   target_topic_name: "gello/joint_states"
+  reset_position:
+    - 0.0
+    - -0.7854
+    - 0.0
+    - 2.3562
+    - 0.0
+    - -1.5708
+    - 0.0
 
   namespace: "left"
   robot_ip: "enter_your_robot_ip_here"
@@ -33,8 +43,10 @@ left:
 
 
 right:
-  robot_type: 'fr3'
+  robot_type: 'diana7'
   k_alpha: 0.99
+  max_joint_velocity: 2.0
+  max_torque_rate: 1500.0
   k_gains:
     - 240.0
     - 240.0
@@ -60,6 +72,14 @@ right:
     - joint_follower_controller
 
   target_topic_name: "gello/joint_states"
+  reset_position:
+    - 0.0
+    - -0.7854
+    - 0.0
+    - 2.3562
+    - 0.0
+    - -1.5708
+    - 0.0
 
   namespace: "right"
   robot_ip: "enter_your_robot_ip_here"

@@ -1,16 +1,17 @@
-#  Copyright (c) 2026 Franka Robotics GmbH
+# Copyright (c) 2026 Franka Robotics GmbH
+# Copyright (c) 2026 Agile Robots SE (modifications: adapted for Diana robots)
 #
-#  Licensed under the Apache License, Version 2.0 (the "License");
-#  you may not use this file except in compliance with the License.
-#  You may obtain a copy of the License at
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
 #
-#      http://www.apache.org/licenses/LICENSE-2.0
+#     http://www.apache.org/licenses/LICENSE-2.0
 #
-#  Unless required by applicable law or agreed to in writing, software
-#  distributed under the License is distributed on an "AS IS" BASIS,
-#  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-#  See the License for the specific language governing permissions and
-#  limitations under the License.
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 
 import base64
 from math import pi
@@ -55,6 +56,8 @@ TARGET_TOPIC_NAME_KEY = 'target_topic_name'
 K_ALPHA_KEY = 'k_alpha'
 K_GAINS_KEY = 'k_gains'
 D_GAINS_KEY = 'd_gains'
+MAX_JOINT_VELOCITY_KEY = 'max_joint_velocity'
+MAX_TORQUE_RATE_KEY = 'max_torque_rate'
 MAX_TORQUE_ACCELERATION_KEY = 'upper_torque_thresholds_acceleration'
 MAX_TORQUE_NOMINAL_KEY = 'upper_torque_thresholds_nominal'
 MAX_FORCE_ACCELERATION_KEY = 'upper_force_thresholds_acceleration'
@@ -70,16 +73,18 @@ ACTIVATE_CONTROLLER_KEY = 'activate_controller'
 
 default_parameters = {
     K_ALPHA_KEY: 0.99,
+    MAX_JOINT_VELOCITY_KEY: 2.0,
+    MAX_TORQUE_RATE_KEY: 1500.0,
     K_GAINS_KEY: [600.0, 600.0, 600.0, 600.0, 250.0, 150.0, 50.0],
     D_GAINS_KEY: [30.0, 30.0, 30.0, 30.0, 10.0, 10.0, 5.0],
     MAX_TORQUE_ACCELERATION_KEY: UPPER_TORQUE_THRESHOLDS_ACCELERATION,
     MAX_TORQUE_NOMINAL_KEY: UPPER_TORQUE_THRESHOLDS_NOMINAL,
     MAX_FORCE_ACCELERATION_KEY: UPPER_FORCE_THRESHOLDS_ACCELERATION,
     MAX_FORCE_NOMINAL_KEY: UPPER_FORCE_THRESHOLDS_NOMINAL,
-    RESET_POSITION_KEY: [0.0, -0.25 * pi, 0.0, -0.75 * pi, 0.0, 0.5 * pi, 0.25 * pi],
+    RESET_POSITION_KEY: [0.0, -0.25 * pi, 0.0, 0.75 * pi, 0.0, 0.0, 0.0],
     LOAD_GRIPPER_KEY: False,
     MOCK_HARDWARE_KEY: False,
-    ROBOT_TYPE_KEY: 'fr3',
+    ROBOT_TYPE_KEY: 'you_need_to_configure_the_robot_type',
     ROBOT_IP_KEY: 'you_need_to_configure_the_robot_ip',
     SYNC_AFTER_ACTIVATION_KEY: True,
     ACTIVATE_CONTROLLER_KEY: False,
@@ -99,7 +104,7 @@ def get_known_controller_names(context) -> list[str]:
     complete_controller_list = load_yaml(
         PathJoinSubstitution(
             [
-                FindPackageShare('franka_follower_controllers'),
+                FindPackageShare('diana_follower_controllers'),
                 'config',
                 'follower_controllers.yaml',
             ]
@@ -110,7 +115,7 @@ def get_known_controller_names(context) -> list[str]:
         item
         for item in complete_controller_list
         if item
-        not in ['controller_manager', 'franka_robot_state_broadcaster', 'joint_state_broadcaster']
+        not in ['controller_manager', 'diana_robot_state_broadcaster', 'joint_state_broadcaster']
     ]
 
 
@@ -133,7 +138,7 @@ def create_ros2_control_parameter_file(config) -> str:
     d_gains: list[float] = cvt_to_float_list(config[D_GAINS_KEY])
     reset_position: list[float] = cvt_to_float_list(config[RESET_POSITION_KEY])
 
-    robot_type = config.get(ROBOT_TYPE_KEY, 'fr3') or 'fr3'
+    robot_type = config.get(ROBOT_TYPE_KEY, 'diana3') or 'diana3'
 
     config_data = {
         '/**': {
@@ -144,6 +149,8 @@ def create_ros2_control_parameter_file(config) -> str:
                     'k_gains': k_gains,
                     'd_gains': d_gains,
                     'k_alpha': config[K_ALPHA_KEY],
+                    'max_joint_velocity': float(config[MAX_JOINT_VELOCITY_KEY]),
+                    'max_torque_rate': float(config[MAX_TORQUE_RATE_KEY]),
                     'sync_after_activation': config[SYNC_AFTER_ACTIVATION_KEY],
                 }
             },
@@ -184,7 +191,7 @@ def add_ros2_control_launch_config(
                     ' service call ',
                     f'{"" if not namespace else "/" + namespace}',
                     '/service_server/set_full_collision_behavior ',
-                    'franka_msgs/srv/SetFullCollisionBehavior ',
+                    'diana_msgs/srv/SetFullCollisionBehavior ',
                     '"{ ',
                     'lower_torque_thresholds_acceleration: ',
                     f'[{cvt_to_string(LOWER_TORQUE_THRESHOLDS_ACCELERATION)}], ',
@@ -215,7 +222,7 @@ def add_ros2_control_launch_config(
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(
                 PathJoinSubstitution(
-                    [FindPackageShare('franka_bringup'), 'launch', 'franka.launch.py']
+                    [FindPackageShare('diana_bringup'), 'launch', 'diana.launch.py']
                 )
             ),
             launch_arguments={
@@ -229,7 +236,7 @@ def add_ros2_control_launch_config(
                 'joint_state_rate': str(30),
                 'controllers_yaml': PathJoinSubstitution(
                     [
-                        FindPackageShare('franka_follower_controllers'),
+                        FindPackageShare('diana_follower_controllers'),
                         'config',
                         'follower_controllers.yaml',
                     ]
@@ -253,7 +260,7 @@ def add_ros2_control_launch_config(
         parameters=[
             PathJoinSubstitution(
                 [
-                    FindPackageShare('franka_follower_controllers'),
+                    FindPackageShare('diana_follower_controllers'),
                     'config',
                     'follower_controllers.yaml',
                 ]
@@ -273,7 +280,8 @@ def add_ros2_control_launch_config(
                     on_exit=[
                         LogInfo(
                             msg=(
-                                f'Controller spawner is done, starting controller: {controller_to_start}'
+                                'Controller spawner is done, starting controller: '
+                                f'{controller_to_start}'
                             )
                         ),
                         ExecuteProcess(
@@ -312,7 +320,7 @@ def add_controller(context) -> list[LaunchDescriptionEntity]:
     print(f'Known Controllers: {known_controller_names}')
 
     # Detect multi-robot format: top-level keys whose values are dicts containing robot_ip.
-    # e.g. config_franka_robot.yml with LEFT: {...} and RIGHT: {...} sections.
+    # e.g. config_diana_robot.yml with LEFT: {...} and RIGHT: {...} sections.
     robot_sections = [
         v for v in raw_config.values()
         if isinstance(v, dict) and ROBOT_IP_KEY in v
@@ -330,8 +338,9 @@ def add_controller(context) -> list[LaunchDescriptionEntity]:
                 )
             if not set(controller_names).issubset(known_controller_names):
                 raise ValueError(
-                    f"Unknown controllers in configuration file (property '{CONTROLLER_NAMES_KEY}')!"
-                    f' Known controllers are: {known_controller_names}'
+                    f'Unknown controllers in configuration file '
+                    f"(property '{CONTROLLER_NAMES_KEY}')! "
+                    f'Known controllers are: {known_controller_names}'
                 )
             launch_entities.extend(add_ros2_control_launch_config(controller_config))
         return launch_entities

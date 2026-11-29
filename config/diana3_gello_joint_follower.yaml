@@ -1,0 +1,42 @@
+single:
+  robot_type: 'diana3'
+  k_alpha: 0.99
+  max_joint_velocity: 2.0
+  max_torque_rate: 1800.0
+  k_gains:
+    - 240.0
+    - 240.0
+    - 240.0
+    - 240.0
+    - 100.0
+    - 60.0
+    - 20.0
+
+  d_gains:
+    - 20.0
+    - 20.0
+    - 20.0
+    - 10.0
+    - 10.0
+    - 10.0
+    - 5.0
+
+  activate_controller: true
+  sync_after_activation: true
+
+  controller_names:
+    - joint_follower_controller
+
+  target_topic_name: "gello/joint_states"
+  reset_position:
+    - 0.0
+    - -0.7854
+    - 0.0
+    - 2.3562
+    - 0.0
+    - 1.5708
+    - 0.0
+
+  namespace: ""
+  robot_ip: "enter_your_robot_ip_here"
+  mock_hardware: true # Set to false when running on real hardware, true for testing without a robot.

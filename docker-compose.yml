@@ -1,19 +1,19 @@
+x-config-bind: &config-bind
+  type: bind
+  source: ${CONFIG_FILE:-./config/${ROBOT_TYPE:-diana3}_gello_joint_follower.yaml}
+  target: /config.yml
+
 services:
-  franka_follower_controllers:
-    image: franka_follower_controllers:${ROS_DISTRIBUTION:-jazzy}
+  diana_follower_controllers:
+    image: diana_follower_controllers:${ROS_DISTRIBUTION:-humble}
     build:
       target: application
       args:
-        # Make sure that the selected franka_ros2 version is compatible with the selected ROS distribution.
-        # See the following links for more information:
-        #     - https://frankarobotics.github.io/docs/franka_ros2/franka_ros2/doc/compatibility_matrix.html
-        #     - https://frankarobotics.github.io/docs/compatibility.html
-        - ROS_DISTRIBUTION=${ROS_DISTRIBUTION:-jazzy}
-        - FRANKA_ROS2_VERSION=${FRANKA_ROS2_VERSION:-v3.4.0}
+        - ROS_DISTRIBUTION=${ROS_DISTRIBUTION:-humble}
+        - DIANA_ROS2_VERSION=${DIANA_ROS2_VERSION:-0.1.0}
+        - ROBOT_TYPE=${ROBOT_TYPE:-diana3}
     volumes:
-      - type: bind
-        source: ${CONFIG_FILE:-./config/gello_joint_follower.yaml}
-        target: /config.yml
+      - *config-bind
     privileged: true
     network_mode: host
     cap_add:

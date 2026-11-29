@@ -1,14 +1,15 @@
-ARG ROS_DISTRIBUTION="jazzy"
+ARG ROS_DISTRIBUTION="humble"
 
 FROM ghcr.io/sloretz/ros:${ROS_DISTRIBUTION}-desktop-full-2026-02-01 AS devcontainer
 
 RUN mkdir -p /ros2_ws/src
 
 ARG ROS_DISTRIBUTION
-ARG FRANKA_ROS2_VERSION="v3.4.0"
+ARG DIANA_ROS2_VERSION="0.1.0"
+ARG ROBOT_TYPE="diana3"
 
 # Add non-root user
-ARG USERNAME=franka
+ARG USERNAME=diana
 ARG USER_UID=1001
 ARG USER_GID=$USER_UID
 RUN groupadd --gid $USER_GID $USERNAME \
@@ -18,9 +19,10 @@ RUN groupadd --gid $USER_GID $USERNAME \
 
 WORKDIR "/home/${USERNAME}/ros2_ws/src"
 RUN /bin/bash -c '\
-    git clone https://github.com/frankarobotics/franka_ros2.git --branch ${FRANKA_ROS2_VERSION} && \
-    (cd franka_ros2 && git checkout ${FRANKA_ROS2_VERSION} && git submodule update) && \
-    vcs import < franka_ros2/dependency.repos && \
+    git clone https://github.com/AgileRobots-APAC/diana_ros2.git --branch ${DIANA_ROS2_VERSION} && \
+    (cd diana_ros2 && git checkout ${DIANA_ROS2_VERSION} && git submodule update) && \
+    vcs import diana_ros2 < diana_ros2/dependency.repos && \
+    diana_ros2/scripts/select_diana_arm.sh ${ROBOT_TYPE} && \
     find . -name ".git" -type d -execdir git submodule update --init --recursive \; && \
     chown -R ${USERNAME}:${USERNAME} /home/${USERNAME}/'
 
@@ -40,10 +42,10 @@ SHELL ["/bin/bash", "-l", "-c"]
 
 FROM devcontainer AS application
 
-COPY . src/franka_follower_controllers/
+COPY . src/diana_follower_controllers/
 
-RUN source /opt/ros/${ROS_DISTRIBUTION}/setup.bash && colcon build --packages-up-to franka_follower_controllers --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF
+RUN source /opt/ros/${ROS_DISTRIBUTION}/setup.bash && colcon build --packages-up-to diana_follower_controllers --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF
 
 STOPSIGNAL SIGINT
 
-ENTRYPOINT ["/bin/bash", "-l", "-c", "exec ros2 launch franka_follower_controllers follower.launch.py config_file:=/config.yml"]
+ENTRYPOINT ["/bin/bash", "-l", "-c", "exec ros2 launch diana_follower_controllers follower.launch.py config_file:=/config.yml"]
